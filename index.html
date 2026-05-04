@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chatbot</title>
+  <style>
+    body { font-family: Arial; }
+    #chat { width: 400px; margin: auto; }
+    .msg { padding: 8px; margin: 5px; border-radius: 5px; }
+    .user { background: #d1e7dd; text-align: right; }
+    .bot { background: #f8d7da; text-align: left; }
+  </style>
+</head>
+<body>
+
+<div id="chat"></div>
+
+<input id="input" placeholder="Type message..." />
+<button onclick="sendMessage()">Send</button>
+
+<script>
+async function sendMessage() {
+  const input = document.getElementById("input");
+  const chat = document.getElementById("chat");
+
+  let userText = input.value;
+
+  chat.innerHTML += `<div class="msg user">${userText}</div>`;
+  input.value = "";
+
+  try {
+    let response = await fetch("http://localhost:3000/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: userText   // ✅ FIXED
+      })
+    });
+
+    let data = await response.json();
+
+    console.log(data);
+
+    let botText = data[0]?.generated_text || "No response";
+
+    chat.innerHTML += `<div class="msg bot">${botText}</div>`;
+  } catch (err) {
+    console.error(err);
+    chat.innerHTML += `<div class="msg bot">Error occurred</div>`;
+  }
+}
+</script>
+<script>
+document.getElementById("input").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
